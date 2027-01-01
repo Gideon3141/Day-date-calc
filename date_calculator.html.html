@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day Shift Calculator</title>
+</head>
+<body>
+    <h2>Day Shift Calculator</h2>
+
+    <select id="month"></select>
+    <input type="number" id="day" min="1" max="31" value="25">
+    <button id="prev">-1 yr</button>
+    <input type="number" id="year" min="1" max="9999" value="2026">
+    <button id="next">+1 yr</button>
+
+    <h3 id="result"></h3>
+
+    <script>
+        const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+        const monthEl = document.getElementById("month");
+        const dayEl = document.getElementById("day");
+        const yearEl = document.getElementById("year");
+        const resultEl = document.getElementById("result");
+
+        MONTHS.forEach((m, i) => monthEl.add(new Option(m, i, false, i === 11)));
+
+        const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+        const maxDays = (y, m) => m === 1 ? (isLeap(y) ? 29 : 28) : ([3,5,8,10].includes(m) ? 30 : 31);
+        const getDay = (y, m, d) => { const dt = new Date(2000, m, d); dt.setFullYear(y); return dt.getDay(); };
+
+        function update() {
+            const m = +monthEl.value, d = +dayEl.value, y = +yearEl.value;
+            if (!y || y < 1 || y > 9999 || !d || d < 1 || d > maxDays(y, m)) {
+                resultEl.textContent = "Invalid date";
+                return;
+            }
+
+            resultEl.textContent = `${MONTHS[m]} ${d}, ${y} — ${DAYS[getDay(y, m, d)]}`;
+        }
+
+        [monthEl, dayEl, yearEl].forEach(el => el.addEventListener("input", update));
+        document.getElementById("prev").onclick = () => { yearEl.value = Math.max(1, +yearEl.value - 1); update(); };
+        document.getElementById("next").onclick = () => { yearEl.value = Math.min(9999, +yearEl.value + 1); update(); };
+        update();
+    </script>
+</body>
+</html>
